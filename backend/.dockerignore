@@ -1,0 +1,9 @@
+# .dockerignore
+.git
+.env
+__pycache__
+node_modules
+venv
+*.log
+docker-compose.yml
+knowledge.json (nếu file này quá lớn và không cần trong image)

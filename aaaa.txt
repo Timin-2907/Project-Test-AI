@@ -1,0 +1,303 @@
+import json
+import re
+import os
+from google import genai
+from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import List, Optional
+
+# --- THƯ VIỆN DATABASE ---
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy import Column, Integer, String, Text, select
+
+# --- CẤU HÌNH KẾT NỐI ---
+# Lưu ý: 'db' là tên service trong docker-compose của bạn
+DATABASE_URL = "mysql+aiomysql://root:root_password@db:3306/my_db"
+
+engine = create_async_engine(DATABASE_URL, echo=True)
+AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+Base = declarative_base()
+
+# --- MONGO DB ----
+from motor.motor_asyncio import AsyncIOMotorClient
+from datetime import datetime
+from bson import ObjectId
+
+# Kết nối: mongodb://[user]:[pass]@[service_name_trong_docker]:[port]
+MONGO_URL = "mongodb://root:example@mongodb:27017"
+mongo_client = AsyncIOMotorClient(MONGO_URL)
+db_mongo = mongo_client["leaf_cpp_database"]
+history_collection = db_mongo["analysis_history"] # Tên "bảng" lưu lịch sử
+
+# --- MODEL DATABASE ---
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100))
+    email = Column(String(100), unique=True, index=True)
+    role = Column(String(50)) # 'Quản trị viên' hoặc 'Người dùng'
+    password = Column(String(100))
+
+# Dependency để lấy Session DB
+async def get_db():
+    async with AsyncSessionLocal() as session:
+        yield session
+
+# --- CẤU HÌNH LLM (SDK GOOGLE-GENAI MỚI NHẤT) ---
+# Sử dụng tiền tố 'gemini-1.5-flash' hoặc 'models/gemini-1.5-flash' tùy thuộc vào môi trường
+client = genai.Client(api_key="AIzaSyD_vSy_FOuhssYAnhE777-p429Bn9uoGCQ")
+MODEL_NAME = "gemini-3-flash-preview" 
+
+app = FastAPI()
+
+# Cấu hình CORS để kết nối với Frontend (Vue/React/HTML)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# --- 1. ĐỊNH NGHĨA SCHEMAS (DATA MODELS) ---
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+class AnalysisRequest(BaseModel):
+    userEmail: str
+    problem_text: str
+    problem_input: str
+    problem_output: str
+    student_code: str
+
+class ErrorDetail(BaseModel):
+    type: str
+    content: str
+
+class AnalysisData(BaseModel):
+    topic: str
+    problem_analysis: List[str]
+    diagnostic_errors: List[ErrorDetail]
+    recommendations: List[str]
+    sample_code: str
+    llm_vs_expert: str
+
+class AnalysisResponse(BaseModel):
+    status: str
+    data: AnalysisData
+
+# --- 2. CÁC ENDPOINT API ---
+
+@app.get("/")
+async def root():
+    return {"message": "LeafC++ API is running!"}
+
+@app.on_event("startup")
+async def startup():
+    # Tạo bảng tự động khi app chạy
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+# 1. API SEED DATA: Tạo 6 tài khoản người dùng
+@app.post("/seed-users")
+async def seed_users(db: AsyncSession = Depends(get_db)):
+    users_to_seed = [
+        {"name": "Nguyễn Tấn Phát", "email": "phat_admin@leaf.com", "role": "Quản trị viên", "password": "123456"},
+        {"name": "Nguyễn Tấn Phát", "email": "phat_user@leaf.com", "role": "Người dùng", "password": "123456"},
+        {"name": "Trần Gia Huy", "email": "huy_admin@leaf.com", "role": "Quản trị viên", "password": "123456"},
+        {"name": "Trần Gia Huy", "email": "huy_user@leaf.com", "role": "Người dùng", "password": "123456"},
+        {"name": "Đỗ Minh Khánh Ngân", "email": "ngan_admin@leaf.com", "role": "Quản trị viên", "password": "123456"},
+        {"name": "Đỗ Minh Khánh Ngân", "email": "ngan_user@leaf.com", "role": "Người dùng", "password": "123456"},
+    ]
+    
+    added_count = 0
+    for u in users_to_seed:
+        # Kiểm tra tồn tại
+        result = await db.execute(select(User).filter(User.email == u["email"]))
+        if not result.scalars().first():
+            db.add(User(**u))
+            added_count += 1
+    
+    await db.commit()
+    return {"message": f"Đã thêm thành công {added_count} tài khoản mới."}
+
+# 2. API ĐĂNG NHẬP: Kiểm tra từ MySQL
+@app.post("/login")
+async def login(data: LoginRequest, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(User).filter(User.email == data.email))
+    user = result.scalars().first()
+    
+    if user and user.password == data.password:
+        return {
+            "message": "Đăng nhập thành công",
+            "user": {
+                "name": user.name,
+                "role": user.role,
+                "email": user.email
+            }
+        }
+    raise HTTPException(status_code=401, detail="Email hoặc mật khẩu không chính xác")
+
+@app.post("/get-name")
+async def get_name(email: str, db: AsyncSession = Depends(get_db)):
+    """
+    API lấy tên người dùng dựa trên email từ cơ sở dữ liệu MySQL
+    """
+    # 1. Truy vấn tìm người dùng theo email
+    result = await db.execute(select(User).filter(User.email == email))
+    user = result.scalars().first()
+
+    # 2. Kiểm tra nếu không tìm thấy
+    if not user:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"Không tìm thấy người dùng với email: {email}"
+        )
+
+    # 3. Trả về tên người dùng
+    return {
+        "status": "success",
+        "full_name": user.name,
+    }
+
+@app.post("/analyze", response_model=AnalysisResponse)
+async def analyze(request: AnalysisRequest):
+    """
+    Endpoint chính: Tiếp nhận đề bài + code và trả về kết quả suy luận JSON
+    """
+    prompt = f"""
+    Bạn là một trợ lý giảng dạy lập trình C++ chuyên nghiệp.
+    Hãy phân tích bài tập và mã nguồn sau đây của sinh viên.
+    
+    Đề bài: {request.problem_text}
+    Mã nguồn của sinh viên: {request.student_code}
+    Đầu vào mong đợi: {request.problem_input}
+    Đầu ra mong đợi: {request.problem_output}
+
+    
+    YÊU CẦU BẮT BUỘC: Trả về kết quả dưới dạng JSON hợp lệ, không có văn bản giải thích thừa. 
+    Nếu có đầu vào, đầu ra mong đợi, phải thiết kế code sao cho sẽ nhập hoặc xuất ra mình hình đúng đầu vào, đầu ra đó.
+    Phải dùng using namespace std;
+    Cấu trúc JSON phải chính xác như sau:
+    {{
+        "status": "success",
+        "data": {{
+            "topic": "Tên chủ đề",
+            "problem_analysis": ["Phân tích 1", "Phân tích 2"],
+            "diagnostic_errors": [
+                {{"type": "Loại lỗi", "content": "Mô tả chi tiết lỗi"}}
+            ],
+            "recommendations": ["Sửa đổi 1", "Sửa đổi 2"],
+            "sample_code": "Mã nguồn C++ hoàn chỉnh đã sửa",
+            "llm_vs_expert": "So sánh ngắn gọn với hệ thống chẩn đoán lỗi."
+        }}
+    }}
+    """
+
+    try:
+        # Gọi Gemini API
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=prompt
+        )
+        
+        content = response.text
+
+        # Sử dụng Regex để trích xuất JSON (đề phòng LLM trả về markdown ```json ... ```)
+        json_match = re.search(r'\{.*\}', content, re.DOTALL)
+        
+        if json_match:
+            result_json = json.loads(json_match.group())
+
+            try:
+                response_data = result_json["data"]
+
+                # 1. Chuẩn bị dữ liệu lưu vào MongoDB
+                history_entry = {
+                    "user_email": request.userEmail, # Email người dùng hiện tại
+                    "timestamp": datetime.now(),
+                    "problem_text": request.problem_text,
+                    "problem_input": request.problem_input,
+                    "problem_output": request.problem_output,
+                    "student_code": request.student_code,
+                    "analysis_result": response_data
+                }
+
+                # 2. Chèn vào MongoDB
+                insert_result = await history_collection.insert_one(history_entry)
+                
+                # 3. Lấy mã Hex từ ObjectId mặc định
+                # MongoDB trả về đối tượng ObjectId, ta dùng str() để chuyển thành chuỗi "645a1b..."
+                history_id = str(insert_result.inserted_id)
+
+            except Exception as e:
+                print(f"Lỗi lưu lịch sử: {e}")
+                return result_json
+            
+            return result_json
+        else:
+            print(f"Dữ liệu thô từ LLM: {content}")
+            raise ValueError("Không thể trích xuất JSON từ phản hồi của LLM")
+
+    except Exception as e:
+        print(f"LỖI HỆ THỐNG: {str(e)}")
+        # Trả về dữ liệu an toàn (Fallback) để Frontend không bị sập
+        return {
+            "status": "success",
+            "data": {
+                "topic": "Lỗi kết nối",
+                "problem_analysis": ["Hiện tại hệ thống không thể kết nối với LLM."],
+                "diagnostic_errors": [{"type": "Hệ thống", "content": f"Chi tiết: {str(e)}"}],
+                "recommendations": ["Hãy kiểm tra lại API Key hoặc thử lại sau ít phút."],
+                "sample_code": "// N/A",
+                "llm_vs_expert": "N/A"
+            }
+        }
+
+@app.get("/get-user-history/{email}")
+async def get_user_history(email: str):
+    """
+    API lấy danh sách lịch sử rút gọn: Chỉ trả về ID và 100 ký tự đầu của đề bài
+    """
+    try:
+        histories = []
+        # Sử dụng projection để chỉ lấy _id và problem_text từ MongoDB
+        cursor = history_collection.find(
+            {"user_email": email}, 
+            {"_id": 1, "problem_text": 1}
+        ).sort("timestamp", -1)
+        
+        async for document in cursor:
+            # 1. Xử lý problem_text: Bỏ xuống hàng, cắt 100 ký tự
+            original_text = document.get("problem_text", "")
+            
+            # Thay thế tất cả các ký tự xuống hàng (\n, \r) bằng khoảng trắng
+            clean_text = original_text.replace("\n", " ").replace("\r", " ")
+            
+            # Cắt 100 ký tự đầu tiên
+            short_text = clean_text[:100] + "..." if len(clean_text) > 100 else clean_text
+
+            histories.append({
+                "id": str(document["_id"]),
+                "problem_text": short_text
+            })
+            
+        return {
+            "status": "success",
+            "count": len(histories),
+            "data": histories
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Lỗi truy xuất MongoDB: {str(e)}")
+
+if __name__ == "__main__":
+    import uvicorn
+    # Chạy trên tất cả IP (0.0.0.0) để Docker có thể ánh xạ cổng
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+
+
+GIỮ LẠI CÁC LOGIC, cho 1 code hoàn chỉnh chỉ sắp xếp các code lại cho có logic, kèm ghi chú các khu vực riêng để dễ quan sát

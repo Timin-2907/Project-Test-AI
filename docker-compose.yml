@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # 1. Database MySQL
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: my_db
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+
+  # 2. Công cụ quản lý Database (phpMyAdmin)
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_app
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root_password
+    depends_on:
+      - db
+
+  # 3. Backend FastAPI
+  backend:
+    build: ./backend
+    container_name: fastapi_app
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - db
+      - mongodb
+      - neo4j # Đợi cả Neo4j khởi động
+
+  # 4. Frontend Nginx
+  frontend:
+    image: nginx:alpine
+    container_name: web_frontend
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+    depends_on:
+      - backend
+
+  # 5. Mongo DB
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb_db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # 6. Neo4j Graph Database (MỚI)
+  neo4j:
+      image: neo4j:latest
+      container_name: neo4j_db
+      restart: always
+      ports:
+        - "7474:7474"
+        - "7687:7687"
+      environment:
+        - NEO4J_AUTH=neo4j/password123
+        # Sửa lại tên biến môi trường theo chuẩn Neo4j v5+
+        - NEO4J_server_memory_heap_initial__size=512m
+        - NEO4J_server_memory_heap_max__size=1G
+        - NEO4J_server_config_strict__validation_enabled=false
+      volumes:
+        - neo4j_data:/data
+        - neo4j_logs:/logs
+
+volumes:
+  db_data:     # MySQL
+  mongo_data:  # MongoDB
+  neo4j_data:  # Neo4j Data
+  neo4j_logs:  # Neo4j Logs

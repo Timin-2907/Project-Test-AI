@@ -1,0 +1,189 @@
+Chủ đề 1: Khái niệm, Phép toán và Biểu thức cơ bản
+Xác định kiểu dữ liệu của biểu thức
+.
+Mô tả mệnh đề logic, vị từ logic bằng biểu thức trong C/C++
+.
+Rút gọn các đoạn lệnh logic
+.
+Tính toán mô phỏng máy tính cá nhân (+, -, *, /, %)
+.
+Tính chu vi và diện tích các hình cơ bản (tròn, tam giác)
+.
+Tìm số lớn nhất/nhỏ nhất bằng toán tử điều kiện ? :
+.
+Tính và hiển thị mã ASCII, ký tự liền trước/liền sau
+.
+Chuyển đổi qua lại giữa ký tự in hoa và in thường
+.
+Tính thời điểm (giờ, phút, giây) của 1 giây trước hoặc sau
+.
+Kiểm tra tính hợp lệ của ngày tháng năm, năm nhuận, tính số ngày trong tháng
+.
+Tính ngày kế tiếp, ngày hôm trước
+.
+Chủ đề 2: Cấu trúc rẽ nhánh (if...else)
+Xác định tính chất của số nguyên (âm/dương, chẵn/lẻ)
+.
+Giải phương trình bậc 1 (Ax + B = 0)
+.
+Giải phương trình bậc 2 (Ax² + Bx + C = 0)
+.
+Giải phương trình trùng phương (Ax⁴ + Bx² + C = 0)
+.
+Nhận diện các loại tam giác (đều, vuông cân, cân, vuông, thường) dựa trên 3 cạnh
+.
+Tìm số lớn nhất, lớn thứ hai, nhỏ nhất bằng các lệnh if...else lồng nhau
+.
+Chủ đề 3: Cấu trúc lựa chọn (switch...case)
+Tính số ngày tối đa của một tháng thuộc một năm cụ thể
+.
+Thực hiện phép tính toán học dựa trên ký tự phép toán nhập vào
+.
+Xếp hạng học lực của học sinh/sinh viên theo mức điểm số
+.
+Nhận diện tên gọi của một lá bài tây dựa vào số thứ tự từ 1 đến 52
+.
+Nhận diện tên gọi của quân cờ tướng dựa vào số thứ tự từ 1 đến 14
+.
+Chủ đề 4: Cấu trúc lặp xác định (for)
+Dự đoán kết quả in ra màn hình của các biến đếm trong vòng lặp for
+.
+Tính tổng các dãy số, chuỗi số đan dấu
+.
+Tính giai thừa, hàm số mũ, và biểu thức chứa căn thức lồng nhau
+.
+Tính chuỗi Taylor cho Ex, Sin(x), Cos(x) với độ sai số cho trước
+.
+Vẽ các loại hình khối (tam giác, hình vuông, lưới số, hệ tọa độ) bằng ký tự
+.
+Phân tích một số nguyên thành tích của các thừa số nguyên tố
+.
+Chủ đề 5: Cấu trúc lặp không xác định (while, do...while)
+Chuyển đổi qua lại giữa vòng lặp for, while và do...while
+.
+In danh sách các ký tự và mã ASCII tương ứng
+.
+Tìm số có tính chất đặc biệt: số Amstrong, số Pithagore, số Hoàn thiện
+.
+Thao tác với các chữ số của một số nguyên: đếm số chữ số, tính tổng, tích, in số đảo ngược, kiểm tra số đối xứng
+.
+Kiểm tra tính tuần hoàn, số đối ứng của một số
+.
+Tìm ước số chung lớn nhất (USCLN) và bội số chung nhỏ nhất (BSCNN)
+.
+Loại bỏ các chữ số cụ thể (ví dụ 0 và 5) khỏi một số
+.
+Kiểm tra hai số có nguyên tố cùng nhau hay không
+.
+Chuyển đổi hệ cơ số (sang nhị phân, bát phân, thập lục phân)
+.
+Đọc và thống kê liên tục một dãy số từ bàn phím cho đến khi gặp giá trị ngắt (ví dụ nhập số 0)
+.
+Tính căn bậc N theo hệ thức truy hồi
+.
+Chủ đề 6: Viết và sử dụng Hàm (Function)
+Dự đoán kết quả khi sử dụng tham số truyền bằng trị (tham trị) và tham chiếu (tham biến)
+.
+Xây dựng hàm tìm Max, Min, hoán đổi giá trị
+.
+Xây dựng hàm tìm USCLN, BSCNN, kiểm tra nguyên tố cùng nhau
+.
+Xây dựng hàm kiểm tra và liệt kê: số nguyên tố, dãy Fibonacci, số đối xứng, số hoàn thiện
+.
+Xây dựng hàm in định dạng: bảng cửu chương (dọc/ngang), các loại hình tam giác
+.
+Xây dựng nhóm hàm xử lý thời gian: kiểm tra năm nhuận, số ngày của tháng, ngày hợp lệ, ngày kế tiếp
+.
+Chủ đề 7: Mảng 1 chiều (1D Array)
+Dùng thuật toán sàng Erathosthene liệt kê số nguyên tố
+.
+Liệt kê, đếm, tính tổng, trung bình các phần tử thỏa một tiêu chuẩn "P"
+.
+Đếm tần số xuất hiện của các phần tử
+.
+Khởi tạo mảng (nhập tay, random, random có thứ tự) và xuất mảng
+.
+Đảo ngược phần tử, xoay mảng sang trái/phải
+.
+Tìm kiếm, thêm mới, xóa phần tử thỏa điều kiện
+.
+Sắp xếp mảng: tăng dần, lẻ tăng chẵn giảm, sắp xếp loại bỏ phần tử trùng
+.
+Đếm, trích xuất dãy con tăng dần, dãy dài nhất, dãy có tổng lớn nhất
+.
+Trộn (Merge) hai mảng đã sắp xếp
+.
+Vẽ biểu đồ bằng mảng (biểu đồ ngang, biểu đồ đứng)
+.
+Chủ đề 8: Mảng 2 chiều (2D Array)
+Tạo và in ma phương bậc lẻ
+.
+Tạo, in và sắp xếp ma trận theo thứ tự hình xoắn ốc
+.
+Xác định phần tử "yên ngựa" (nhỏ nhất dòng, lớn nhất cột hoặc ngược lại) trong ma trận
+.
+Chủ đề 9: Con trỏ và Cấp phát động (Pointer & Dynamic Allocation)
+Khai báo, truy xuất, hoán đổi địa chỉ và nội dung thông qua con trỏ
+.
+Tạo và xử lý vùng nhớ nặc danh (cấp phát, nhập/xuất, giải phóng)
+.
+Cấp phát động cho mảng số thực/số nguyên, tính toán, và thu hồi bộ nhớ
+.
+Sử dụng con trỏ định dạng in mảng thành bảng (dòng, cột)
+.
+Chủ đề 10: Xử lý Chuỗi ký tự (Không dùng hàm thư viện)
+Tính chiều dài, chép, so sánh, đảo ngược chuỗi
+.
+Tìm kiếm ký tự, tìm chuỗi con, chèn và xóa chuỗi con
+.
+Loại bỏ khoảng trắng thừa, chuẩn hóa chuỗi
+.
+Kiểm tra tính đối xứng, tính tuần hoàn, tính hoán vị của chuỗi
+.
+Đếm tần số ký tự, đếm số từ, số dòng
+.
+Tách họ và tên, hoán đổi vị trí từ ngữ trong chuỗi
+.
+Chuyển đổi chuỗi sang chữ hoa, chữ thường
+.
+Xây dựng hàm thay thế chuỗi con (replace_all)
+.
+Chuyển đổi qua lại giữa số thứ tự tháng và tên gọi của tháng
+.
+Chủ đề 11: Kiểu Cấu trúc (Struct)
+Thao tác với cấu trúc thời gian (giờ/phút/giây): tính thời điểm sau/trước, khoảng cách 2 thời điểm
+.
+Thao tác với cấu trúc ngày (ngày/tháng/năm): tính ngày hôm sau/trước, khoảng cách giữa 2 ngày
+.
+Tính toán đại số (+, -, *, /) trên cấu trúc phân số
+.
+Tính toán đại số (+, -, *, /) trên cấu trúc số phức
+.
+Thực hiện các phép toán (cộng, nhân) trên cấu trúc ma trận
+.
+Chủ đề 12: Xử lý Tập tin (File)
+Nối nội dung hai tập tin văn bản
+.
+Đếm số từ, số chuỗi xuất hiện trong tập tin
+.
+Sao chép tập tin và tự động đánh số thứ tự dòng
+.
+Thống kê số dòng, dòng dài nhất, dòng ngắn nhất, trung bình ký tự trên dòng
+.
+Chuẩn hóa văn bản từ tập tin cũ sang tập tin mới
+.
+Đếm số câu, tính trung bình ký tự/từ và từ/câu
+.
+Đọc và hiển thị nội dung tập tin theo dạng phân trang (mỗi trang một khối dòng)
+.
+Truy xuất thông tin sinh viên từ tập tin dựa trên số thứ tự/mã số
+.
+Chủ đề 13: Tham số Dòng lệnh (Command Line Arguments)
+Sử dụng tham số dòng lệnh để chuyển đổi cơ số (từ thập phân sang nhị phân)
+.
+Sử dụng tham số dòng lệnh để gọi chương trình đọc và tính trung bình từ file
+.
+Sử dụng tham số dòng lệnh để tạo lệnh sao chép (copy) file
+.
+Sử dụng tham số dòng lệnh để tạo lệnh xem file phân trang (page)
+.

@@ -1,0 +1,47 @@
+:root {
+  --offcanvas-width: 270px;
+  --topNavbarHeight: 56px;
+}
+
+.sidebar-nav {
+  width: var(--offcanvas-width) !important;
+}
+
+@media (min-width: 992px) {
+  body {
+    overflow: auto !important;
+  }
+
+  main {
+    margin-left: var(--offcanvas-width) !important;
+  }
+
+  /* this is to remove the backdrop */
+  .offcanvas-backdrop::before {
+    display: none !important;
+  }
+
+  .sidebar-nav {
+    -webkit-transform: none !important;
+    transform: none !important;
+    visibility: visible !important;
+    height: calc(100% - var(--topNavbarHeight)) !important;
+    top: var(--topNavbarHeight) !important;
+  }
+}
+
+.card-full-height {
+  height: 100%;
+}
+
+.bg-custom-dark {
+  background-color: #212529;
+}
+
+textarea {
+  resize: vertical;
+}
+
+  /* ------------------------------------ */
+
+  

@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+pydantic
+pymysql
+sqlalchemy
+google-genai
+python-dotenv
+aiomysql
+cryptography
+motor
+neo4j
+sentence_transformers
+faiss-cpu
+numpy
